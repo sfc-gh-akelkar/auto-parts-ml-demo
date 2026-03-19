@@ -25,8 +25,13 @@ with tab1:
             ORDER BY 1
         """).to_pandas()
 
-    forecasts = load_forecasts()
-    orders = load_orders()
+    try:
+        forecasts = load_forecasts()
+        orders = load_orders()
+    except Exception as e:
+        st.warning("Forecast data is not yet available. Please run the **Demand Forecasting** notebook first to generate predictions.")
+        st.info("The notebook will create the `AUTO_PARTS_DEMO.ML.DEMAND_FORECASTS` table.")
+        st.stop()
 
     col1, col2 = st.columns(2)
     categories = sorted(forecasts['CATEGORY'].unique())
@@ -109,7 +114,12 @@ with tab2:
     def load_risk():
         return session.sql("SELECT * FROM AUTO_PARTS_DEMO.ML.VEHICLE_RISK_SCORES").to_pandas()
 
-    risk = load_risk()
+    try:
+        risk = load_risk()
+    except Exception as e:
+        st.warning("Risk score data is not yet available. Please run the **Parts Failure Prediction** notebook first to generate risk scores.")
+        st.info("The notebook will create the `AUTO_PARTS_DEMO.ML.VEHICLE_RISK_SCORES` table.")
+        st.stop()
 
     r1, r2, r3, r4 = st.columns(4)
     high = len(risk[risk['RISK_TIER'] == 'High'])
